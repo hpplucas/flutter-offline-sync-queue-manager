@@ -61,11 +61,11 @@
 
 ## 10. Merge, diagnóstico e export público
 
-- [ ] 10.1 Implementar `OfflineMergeHelper` para mesclar itens locais pendentes com lista fresca; verificar com teste de mesclagem preservando itens pendentes
-- [ ] 10.2 Implementar `QueueDebugLogView` mínimo que lista itens leves (endpoint/método/timestamp); verificar com teste de listagem
-- [ ] 10.3 Preencher o export público em `lib/offline_sync_queue.dart` com as classes do pacote; verificar com `flutter analyze` que o barrel exporta sem conflitos
+- [x] 10.1 Implementar `OfflineMergeHelper` para mesclar itens locais pendentes com lista fresca; verificar com teste de mesclagem preservando itens pendentes
+- [x] 10.2 Implementar `QueueDebugLogView` mínimo que lista itens leves (endpoint/método/timestamp); verificar com teste de listagem
+- [x] 10.3 Preencher o export público em `lib/offline_sync_queue.dart` com as classes do pacote; verificar com `flutter analyze` que o barrel exporta sem conflitos
 
 ## 11. Verificação de integração
 
-- [ ] 11.1 Escrever teste de integração que percorre o ciclo completo enfileirar→processar com fakes em memória, relógio e transporte falsos, sem I/O real; verificar com `flutter test` o fluxo ponta a ponta
-- [ ] 11.2 Executar `flutter test` e `flutter analyze` e confirmar que toda a suíte passa sem erros
+- [x] 11.1 Escrever teste de integração que percorre o ciclo completo enfileirar→processar com fakes em memória, relógio e transporte falsos, sem I/O real; verificar com `flutter test` o fluxo ponta a ponta
+- [x] 11.2 Executar `flutter test` e `flutter analyze` e confirmar que toda a suíte passa sem erros
