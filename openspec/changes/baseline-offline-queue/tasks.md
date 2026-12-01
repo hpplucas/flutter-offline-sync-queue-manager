@@ -49,15 +49,15 @@
 
 ## 8. Conectividade e estado offline
 
-- [ ] 8.1 Implementar contrato `ConnectivityMonitor` (status de internet, tipo de conexão e fluxos de mudança) com fake em memória; verificar com teste de notificação de mudança de status
-- [ ] 8.2 Implementar gatilhos de revival (internet conectada, Wi-Fi+internet, timer periódico) e inicialização idempotente; verificar com testes de cada gatilho solicitando processamento e de reinicialização sem gatilhos duplicados
-- [ ] 8.3 Implementar `OfflineState` com histerese (janela de falhas, limite, duração do modo offline, saída ao conectar em Wi-Fi); verificar com testes de limite atingido e de Wi-Fi encerrando o modo offline
-- [ ] 8.4 Implementar bloqueio de mutações normais durante modo offline ou pendência não Wi-Fi-only, exceto com flag de ignorar modo offline; verificar com testes de mutação normal bloqueada e de mutação autorizada a ignorar
+- [x] 8.1 Implementar contrato `ConnectivityMonitor` (status de internet, tipo de conexão e fluxos de mudança) com fake em memória; verificar com teste de notificação de mudança de status
+- [x] 8.2 Implementar gatilhos de revival (internet conectada, Wi-Fi+internet, timer periódico) e inicialização idempotente; verificar com testes de cada gatilho solicitando processamento e de reinicialização sem gatilhos duplicados
+- [x] 8.3 Implementar `OfflineState` com histerese (janela de falhas, limite, duração do modo offline, saída ao conectar em Wi-Fi); verificar com testes de limite atingido e de Wi-Fi encerrando o modo offline
+- [x] 8.4 Implementar bloqueio de mutações normais durante modo offline ou pendência não Wi-Fi-only, exceto com flag de ignorar modo offline; verificar com testes de mutação normal bloqueada e de mutação autorizada a ignorar
 
 ## 9. Idempotência
 
-- [ ] 9.1 Implementar geração de chave (reutiliza identificador informado ou gera novo) e envio do header em toda tentativa; verificar com testes de mutação com e sem identificador, e de reenvio usando a chave atual
-- [ ] 9.2 Implementar regeneração e persistência da chave após `401` e manutenção da chave em `409`; verificar com testes de chave substituída persistida e de conflito preservando a chave
+- [x] 9.1 Implementar geração de chave (reutiliza identificador informado ou gera novo) e envio do header em toda tentativa; verificar com testes de mutação com e sem identificador, e de reenvio usando a chave atual
+- [x] 9.2 Implementar regeneração e persistência da chave após `401` e manutenção da chave em `409`; verificar com testes de chave substituída persistida e de conflito preservando a chave
 
 ## 10. Merge, diagnóstico e export público
 

@@ -1,3 +1,4 @@
+import '../connectivity/offline_state.dart';
 import '../models/queue_form_field.dart';
 import '../models/queue_item.dart';
 import '../policy/queue_config.dart';
@@ -26,6 +27,7 @@ class QueuedRequestClient {
     required this.clock,
     required this.idGenerator,
     this.config = const QueueConfig(),
+    this.offlineState,
   });
 
   /// The persistence backend used to write queued mutations.
@@ -46,6 +48,9 @@ class QueuedRequestClient {
   /// The configuration used to interpret conflict statuses.
   final QueueConfig config;
 
+  /// The optional offline state used to block normal mutations.
+  final OfflineState? offlineState;
+
   /// Submits a mutation, returning how it was handled.
   ///
   /// [queryParameters] are merged into [url] before persistence or sending.
@@ -61,6 +66,7 @@ class QueuedRequestClient {
     String? msgAlertError,
     String? msgAlertContent,
     String? requestId,
+    bool ignoreOfflineMode = false,
   }) async {
     final String id = requestId ?? idGenerator.generate();
     final QueueItem item = QueueItem(
@@ -75,6 +81,14 @@ class QueuedRequestClient {
       sendOnlyInWifi: sendOnlyInWifi,
       idempotencyHeaderId: id,
     );
+
+    final bool blockedByOfflineState = !ignoreOfflineMode &&
+        (offlineState?.isOfflineMode == true ||
+            await storage.hasNoWifiOnlyPendingRequests());
+    if (blockedByOfflineState) {
+      await storage.upsert(item.id, item);
+      return QueuedRequestResult.enqueued;
+    }
 
     if (await storage.hasPendingRequests()) {
       await storage.upsert(item.id, item);
@@ -91,6 +105,7 @@ class QueuedRequestClient {
       response = await transport.send(item);
     } catch (failure) {
       if (isOfflineQueueFailure(failure)) {
+        offlineState?.recordOfflineFailure();
         await _persistAfterFailedSend(item);
         return QueuedRequestResult.enqueued;
       }

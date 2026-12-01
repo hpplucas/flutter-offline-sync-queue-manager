@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import '../connectivity/offline_state.dart';
 import '../models/queue_item.dart';
+import '../policy/queue_config.dart';
 import '../policy/queue_send_policy.dart';
 import '../policy/queue_send_result.dart';
 import '../ports/connectivity_monitor.dart';
 import '../ports/queue_alert_port.dart';
+import '../ports/queue_auth_hook.dart';
 import '../ports/queue_http_transport.dart';
 import '../ports/queue_notification_port.dart';
 import '../ports/queue_storage.dart';
@@ -25,9 +30,12 @@ class OfflineQueueManager {
     required this.storage,
     required this.transport,
     required this.connectivity,
+    this.config = const QueueConfig(),
     this.policy = const QueueSendPolicy(),
     this.notification,
     this.alert,
+    this.authHook,
+    this.offlineState,
     this.onItemError,
   });
 
@@ -40,6 +48,9 @@ class OfflineQueueManager {
   /// The connectivity source used to gate and route the cycle.
   final ConnectivityMonitor connectivity;
 
+  /// The configuration providing the revival interval and offline window.
+  final QueueConfig config;
+
   /// The policy classifying each attempt.
   final QueueSendPolicy policy;
 
@@ -49,13 +60,67 @@ class OfflineQueueManager {
   /// The optional alert port used on permanent failure.
   final QueueAlertPort? alert;
 
+  /// The optional authentication hook used to rotate the key on `401`.
+  final QueueAuthHook? authHook;
+
+  /// The optional offline state cleared when Wi-Fi with internet connects.
+  final OfflineState? offlineState;
+
   /// The optional handler invoked on unexpected per-item failures.
   final QueueItemErrorHandler? onItemError;
 
   bool _isProcessingQueue = false;
+  StreamSubscription<InternetStatus>? _internetStatusSubscription;
+  StreamSubscription<ConnectionType>? _connectionTypeSubscription;
+  Timer? _revivalTimer;
 
   /// Whether a processing cycle is currently running.
   bool get isProcessing => _isProcessingQueue;
+
+  /// Registers the connectivity and periodic revival triggers.
+  ///
+  /// Calling this more than once cancels the previous triggers before
+  /// registering new ones, so only one set stays active. The queue is not
+  /// consumed by [init] itself.
+  void init() {
+    _cancelTriggers();
+
+    _internetStatusSubscription =
+        connectivity.onInternetStatusChanged.listen((InternetStatus status) {
+      offlineState?.recordConnection(status, connectivity.connectionType);
+      if (status == InternetStatus.connected) {
+        unawaited(processQueue());
+      }
+    });
+
+    _connectionTypeSubscription =
+        connectivity.onConnectionTypeChanged.listen((ConnectionType type) {
+      offlineState?.recordConnection(connectivity.internetStatus, type);
+      if (type == ConnectionType.wifi &&
+          connectivity.internetStatus == InternetStatus.connected) {
+        unawaited(processQueue());
+      }
+    });
+
+    _revivalTimer = Timer.periodic(
+      config.queueRevivalInterval,
+      (Timer _) => unawaited(processQueue()),
+    );
+  }
+
+  /// Cancels the connectivity listeners and the periodic revival timer.
+  void dispose() {
+    _cancelTriggers();
+  }
+
+  void _cancelTriggers() {
+    _internetStatusSubscription?.cancel();
+    _internetStatusSubscription = null;
+    _connectionTypeSubscription?.cancel();
+    _connectionTypeSubscription = null;
+    _revivalTimer?.cancel();
+    _revivalTimer = null;
+  }
 
   /// Runs a single processing cycle.
   ///
@@ -112,9 +177,15 @@ class OfflineQueueManager {
       response = await transport.send(item);
     } catch (failure) {
       if (isOfflineQueueFailure(failure)) {
+        offlineState?.recordOfflineFailure();
         return policy.classifyFailure(failure);
       }
       rethrow;
+    }
+
+    await _applyResponseKey(item, response);
+    if (response.statusCode == 401) {
+      await _regenerateKeyAfterUnauthorized(item);
     }
 
     final QueueSendResult result = policy.classify(response);
@@ -122,6 +193,36 @@ class OfflineQueueManager {
       await _notifyPermanentFailure(item);
     }
     return result;
+  }
+
+  Future<void> _applyResponseKey(
+    QueueItem item,
+    QueueHttpResponse response,
+  ) async {
+    final String? returnedKey = response.idempotencyHeaderId;
+    if (returnedKey == null || returnedKey == item.idempotencyHeaderId) {
+      return;
+    }
+    await storage.update(
+      item.id,
+      item.copyWith(idempotencyHeaderId: returnedKey),
+    );
+  }
+
+  Future<void> _regenerateKeyAfterUnauthorized(QueueItem item) async {
+    final QueueAuthHook? hook = authHook;
+    if (hook == null) {
+      return;
+    }
+    final String? replacementKey = await hook.onUnauthorized(item);
+    if (replacementKey == null ||
+        replacementKey == item.idempotencyHeaderId) {
+      return;
+    }
+    await storage.update(
+      item.id,
+      item.copyWith(idempotencyHeaderId: replacementKey),
+    );
   }
 
   Future<void> _notifyPermanentFailure(QueueItem item) async {
