@@ -33,19 +33,19 @@
 
 ## 6. Cliente de enfileiramento
 
-- [ ] 6.1 Implementar `QueuedRequestClient` que, com fila vazia e sem restrição de Wi-Fi, envia imediatamente com o header de idempotência e retorna o resultado real; verificar com teste de envio imediato com sucesso
-- [ ] 6.2 Implementar enfileirar-antes-de-tentar quando houver pendência (persiste, não envia, sinaliza enfileirado); verificar com teste de nova mutação com fila pendente
-- [ ] 6.3 Implementar restrição Wi-Fi-only (persiste com a marca e sinaliza Wi-Fi indisponível sem enviar); verificar com teste de mutação Wi-Fi-only fora do Wi-Fi
-- [ ] 6.4 Implementar persistência em falha de rede/timeout/`409` e propagação de falhas permanentes sem enfileirar; verificar com testes de falha de rede e conflito no envio imediato, e de erro permanente não enfileirado
-- [ ] 6.5 Implementar serialização da mutação enfileirada (URL com query mesclada, corpo/formData com anexos, flags e chave); verificar com teste de enfileirar mutação com parâmetros, corpo e anexos sem perda
+- [x] 6.1 Implementar `QueuedRequestClient` que, com fila vazia e sem restrição de Wi-Fi, envia imediatamente com o header de idempotência e retorna o resultado real; verificar com teste de envio imediato com sucesso
+- [x] 6.2 Implementar enfileirar-antes-de-tentar quando houver pendência (persiste, não envia, sinaliza enfileirado); verificar com teste de nova mutação com fila pendente
+- [x] 6.3 Implementar restrição Wi-Fi-only (persiste com a marca e sinaliza Wi-Fi indisponível sem enviar); verificar com teste de mutação Wi-Fi-only fora do Wi-Fi
+- [x] 6.4 Implementar persistência em falha de rede/timeout/`409` e propagação de falhas permanentes sem enfileirar; verificar com testes de falha de rede e conflito no envio imediato, e de erro permanente não enfileirado
+- [x] 6.5 Implementar serialização da mutação enfileirada (URL com query mesclada, corpo/formData com anexos, flags e chave); verificar com teste de enfileirar mutação com parâmetros, corpo e anexos sem perda
 
 ## 7. Processador da fila
 
-- [ ] 7.1 Implementar `OfflineQueueManager` com guard de reentrância volátil e verificação de conectividade no início do ciclo; verificar com teste de reentrada ignorada e teste de ciclo sem internet
-- [ ] 7.2 Implementar consumo sequencial FIFO (um item por vez, remover após sucesso) e salto de Wi-Fi-only fora do Wi-Fi sem bloquear; verificar com testes de ordem de envio e de item Wi-Fi-only no meio da fila
-- [ ] 7.3 Implementar retenção+parada para rede/timeout/`409`/`401`/status nulo, preservando a ordem; verificar com testes de cada cenário de retenção
-- [ ] 7.4 Implementar remoção de falhas permanentes com continuação, notificação/alerta apenas quando o item tem título configurado; verificar com testes de falha permanente com e sem alerta
-- [ ] 7.5 Implementar isolamento de exceções inesperadas por item (log + continuação); verificar com teste de exceção inesperada no meio da fila
+- [x] 7.1 Implementar `OfflineQueueManager` com guard de reentrância volátil e verificação de conectividade no início do ciclo; verificar com teste de reentrada ignorada e teste de ciclo sem internet
+- [x] 7.2 Implementar consumo sequencial FIFO (um item por vez, remover após sucesso) e salto de Wi-Fi-only fora do Wi-Fi sem bloquear; verificar com testes de ordem de envio e de item Wi-Fi-only no meio da fila
+- [x] 7.3 Implementar retenção+parada para rede/timeout/`409`/`401`/status nulo, preservando a ordem; verificar com testes de cada cenário de retenção
+- [x] 7.4 Implementar remoção de falhas permanentes com continuação, notificação/alerta apenas quando o item tem título configurado; verificar com testes de falha permanente com e sem alerta
+- [x] 7.5 Implementar isolamento de exceções inesperadas por item (log + continuação); verificar com teste de exceção inesperada no meio da fila
 
 ## 8. Conectividade e estado offline
 
