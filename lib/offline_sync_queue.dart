@@ -1,5 +1,5 @@
-/// A Calculator.
-class Calculator {
-  /// Returns [value] plus 1.
-  int addOne(int value) => value + 1;
-}
+/// Offline sync queue package.
+///
+/// The public API exports are introduced incrementally as the package baseline
+/// is built.
+library;
