@@ -20,16 +20,16 @@
 
 ## 4. Armazenamento
 
-- [ ] 4.1 Implementar `InMemoryQueueStorage` com upsert por identificador e separação leve/blob; verificar com teste de sobrescrita por identificador existente sem duplicação
-- [ ] 4.2 Implementar listagem FIFO (ordem ascendente de `timestamp`) sem anexos e recuperação completa por identificador com anexos; verificar com teste de ordenação e teste de merge de blobs
-- [ ] 4.3 Implementar remoção (blobs e leve) e atualização sem recriar anexos obsoletos; verificar com teste de remoção descartando anexos e teste de atualização sem anexos
-- [ ] 4.4 Implementar consultas de pendência (qualquer item / item não exclusivo de Wi-Fi); verificar com testes de fila vazia e fila apenas Wi-Fi-only
+- [x] 4.1 Implementar `InMemoryQueueStorage` com upsert por identificador e separação leve/blob; verificar com teste de sobrescrita por identificador existente sem duplicação
+- [x] 4.2 Implementar listagem FIFO (ordem ascendente de `timestamp`) sem anexos e recuperação completa por identificador com anexos; verificar com teste de ordenação e teste de merge de blobs
+- [x] 4.3 Implementar remoção (blobs e leve) e atualização sem recriar anexos obsoletos; verificar com teste de remoção descartando anexos e teste de atualização sem anexos
+- [x] 4.4 Implementar consultas de pendência (qualquer item / item não exclusivo de Wi-Fi); verificar com testes de fila vazia e fila apenas Wi-Fi-only
 
 ## 5. Política de envio e configuração
 
-- [ ] 5.1 Implementar `QueueConfig` (nome do header de idempotência, status de conflito, intervalo de revival, janela e limite de falhas offline); verificar com `flutter analyze`
-- [ ] 5.2 Implementar `QueueSendResult { remove, stop }` e `QueueSendPolicy` que classifica sucesso, rede/timeout/`409`/`401`/status nulo e falhas permanentes; verificar com testes unitários para cada categoria de resposta
-- [ ] 5.3 Implementar classificação de falha offline (rede e timeouts) em função pura; verificar com testes de cada tipo de erro classificado como offline ou permanente
+- [x] 5.1 Implementar `QueueConfig` (nome do header de idempotência, status de conflito, intervalo de revival, janela e limite de falhas offline); verificar com `flutter analyze`
+- [x] 5.2 Implementar `QueueSendResult { remove, stop }` e `QueueSendPolicy` que classifica sucesso, rede/timeout/`409`/`401`/status nulo e falhas permanentes; verificar com testes unitários para cada categoria de resposta
+- [x] 5.3 Implementar classificação de falha offline (rede e timeouts) em função pura; verificar com testes de cada tipo de erro classificado como offline ou permanente
 
 ## 6. Cliente de enfileiramento
 
